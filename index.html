@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glass Skin Tracker</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            --primary: #4facfe;
+            --text-main: #333;
+            --text-muted: #666;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* --- Main Container (The Glass Card) --- */
+        .app-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: var(--glass-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            padding: 30px;
+            animation: floatIn 0.8s ease-out;
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .bar-bg {
+            background: rgba(255,255,255, 0.5);
+            height: 12px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+
+        /* Water shimmer effect */
+        .bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                90deg, 
+                rgba(255,255,255,0) 0%, 
+                rgba(255,255,255,0.4) 50%, 
+                rgba(255,255,255,0) 100%
+            );
+            transform: skewX(-20deg) translateX(-150%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { transform: skewX(-20deg) translateX(150%); }
+        }
+
+        /* --- Tabs --- */
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* --- List Items --- */
+        .routine-list {
+            list-style: none;
+        }
+
+        .routine-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .routine-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Custom Checkbox */
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .routine-item.completed .checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            display: none;
+        }
+
+        .routine-item.completed .checkbox::after {
+            display: block;
+        }
+
+        /* Text Strikethrough */
+        .item-text {
+            font-size: 1rem;
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .routine-item.completed .item-text {
+            text-decoration: line-through;
+            color: #999;
+            opacity: 0.7;
+        }
+
+        /* Reset Button */
+        .reset-btn {
+            display: block;
+            margin: 30px auto 0;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+            opacity: 0.6;
+        }
+        .reset-btn:hover { opacity: 1; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Glass Skin Routine</h1>
+        <p class="subtitle">Consistency is key to the glow.</p>
+    </header>
+
+    <div class="progress-container">
+        <div class="progress-text">
+            <span id="progress-status">Skin Hydration</span>
+            <span id="progress-percent">0%</span>
+        </div>
+        <div class="bar-bg">
+            <div class="bar-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('am')">Morning (AM)</button>
+        <button class="tab-btn" onclick="switchTab('pm')">Night (PM)</button>
+    </div>
+
+    <ul id="checklist" class="routine-list">
+        </ul>
+
+    <button class="reset-btn" onclick="resetRoutine()">Reset All Progress</button>
+</div>
+
+<script>
+    // 1. Define the Defaults
+    const defaultData = {
+        am: [
+            { id: 1, text: "Gentle Cleanser", completed: false },
+            { id: 2, text: "Vitamin C Serum", completed: false },
+            { id: 3, text: "Hydrating Toner", completed: false },
+            { id: 4, text: "Moisturizer", completed: false },
+            { id: 5, text: "SPF 50+", completed: false }
+        ],
+        pm: [
+            { id: 6, text: "Oil Cleanser", completed: false },
+            { id: 7, text: "Water-Based Cleanser", completed: false },
+            { id: 8, text: "Exfoliant / Retinol", completed: false },
+            { id: 9, text: "Essence", completed: false },
+            { id: 10, text: "Heavy Cream", completed: false }
+        ]
+    };
+
+    // 2. State Management
+    let currentTab = 'am';
+    let routineData = {};
+
+    // 3. Load Data from LocalStorage
+    function loadData() {
+        const saved = localStorage.getItem('glassSkinRoutine');
+        if (saved) {
+            routineData = JSON.parse(saved);
+        } else {
+            // Deep copy defaultData to ensure we don't mutate the original reference
+            routineData = JSON.parse(JSON.stringify(defaultData));
+        }
+        render();
+    }
+
+    // 4. Save Data to LocalStorage
+    function saveData() {
+        localStorage.setItem('glassSkinRoutine', JSON.stringify(routineData));
+        render();
+    }
+
+    // 5. Toggle Item Completion
+    function toggleItem(id) {
+        // Find the item in the current tab list
+        const item = routineData[currentTab].find(i => i.id === id);
+        if (item) {
+            item.completed = !item.completed;
+            saveData();
+        }
+    }
+
+    // 6. Switch Tabs (AM/PM)
+    function switchTab(tab) {
+        currentTab = tab;
+        
+        // Update UI buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        render();
+    }
+
+    // 7. Calculate Progress
+    function updateProgress() {
+        const items = routineData[currentTab];
+        const total = items.length;
+        const completed = items.filter(i => i.completed).length;
+        const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        document.getElementById('progress-fill').style.width = percent + '%';
+        document.getElementById('progress-percent').innerText = percent + '%';
+
+        // Update status text based on percentage
+        const statusLabel = document.getElementById('progress-status');
+        if(percent === 0) statusLabel.innerText = "Let's get glowing";
+        else if (percent < 50) statusLabel.innerText = "Hydrating...";
+        else if (percent < 100) statusLabel.innerText = "Almost there!";
+        else statusLabel.innerText = "✨ Glass Skin Achieved ✨";
+    }
+
+    // 8. Render the List
+    function render() {
+        const listContainer = document.getElementById('checklist');
+        listContainer.innerHTML = ''; // Clear current list
+
+        const items = routineData[currentTab];
+
+        items.forEach(item => {
+            const li = document.createElement('li');
+            li.className = `routine-item ${item.completed ? 'completed' : ''}`;
+            li.onclick = () => toggleItem(item.id);
+
+            li.innerHTML = `
+                <div class="checkbox"></div>
+                <span class="item-text">${item.text}</span>
+            `;
+            listContainer.appendChild(li);
+        });
+
+        updateProgress();
+    }
+
+    // 9. Reset Function
+    function resetRoutine() {
+        if(confirm("Start fresh? This will uncheck all boxes.")) {
+            routineData = JSON.parse(JSON.stringify(defaultData));
+            saveData();
+        }
+    }
+
+    // Initialize App
+    loadData();
+
+</script>
+
+</body>
+</html>
